@@ -1,0 +1,6 @@
+﻿  Compiling CUDA source file PolarCodeCuda.cu...
+  
+  D:\WorkPlace\Polar_CUDA\Polar_CUDA>"D:\CUDA_v12.4\bin\nvcc.exe" -gencode=arch=compute_89,code=\"sm_89,compute_89\" -gencode=arch=compute_52,code=\"sm_52,compute_52\" --use-local-env -ccbin "D:\VS22\VC\Tools\MSVC\14.37.32822\bin\HostX64\x64" -x cu   -ID:\CUDA_v12.4\include -ID:\CUDA_v12.4\include  -G   --keep-dir x64\Debug  -maxrregcount=0   --machine 64 --compile -cudart static  -g  -DWIN32 -DWIN64 -D_DEBUG -D_CONSOLE -D_MBCS -Xcompiler "/EHsc /W3 /nologo /Od /FS /Zi /RTC1 /MDd " -Xcompiler "/Fdx64\Debug\vc143.pdb" -o D:\WorkPlace\Polar_CUDA\Polar_CUDA\x64\Debug\PolarCodeCuda.cu.obj "D:\WorkPlace\Polar_CUDA\Polar_CUDA\PolarCodeCuda.cu" 
+  PolarCodeCuda.cu
+  tmpxft_00001ce4_00000000-7_PolarCodeCuda.compute_52.cudafe1.cpp
+  Polar_CUDA.vcxproj -> D:\WorkPlace\Polar_CUDA\x64\Debug\Polar_CUDA.exe
