@@ -190,6 +190,7 @@ int ensure_unique_slot_block(int lambda, int frame, int path,
         int dst = llr_pool_index(lambda, frame, sh_new_slot, i, llr_off, n, B, L);
         llr_pool_all[dst] = llr_pool_all[src];
     }
+
     for (int i = threadIdx.x; i < c_size; i += blockDim.x) {
         int src = c_pool_index(lambda, frame, sh_old_slot, i, c_off, n, B, L);
         int dst = c_pool_index(lambda, frame, sh_new_slot, i, c_off, n, B, L);
@@ -206,9 +207,11 @@ int ensure_unique_slot_block(int lambda, int frame, int path,
         int nidx = idx_slot(lambda, frame, sh_new_slot, B, L);
         atomicExch(&slot_ref[nidx], 1u);
 
-        // old_slot 少一个引用；如果变 0，回收 old_slot
+        // old_slot 少一个引用；如果变 1，回收 old_slot
         // 对于某一个block而言，old_slot可能会是0，但是不同block使用同一个slot栈的时候，返回不同数值，所以old_slot不会同时为0
         int sidx = idx_slot(lambda, frame, sh_old_slot, B, L);
+
+        // 注意到，atomicSub发生在复制之后，所以当判断old=1开始push的时候，之前的path都已经复制好了
         unsigned int old = atomicSub(&slot_ref[sidx], 1u);
         if (old == 1u) {
             push_slot(lambda, frame, sh_old_slot, B, L, slot_free_top, slot_free_stack);
@@ -446,9 +449,11 @@ void k_calc_llr(int n, int N, int B, int L, int phi,
             llr_pool_all, c_pool_all);
 
         // 取 llr_lambda / llr_lambda_1 / c_lambda 的起始指针（用 index 访问即可）
+        // 实际上，和slot是一个
         int slot_l1 = (int)path_to_slot[idx_path_to_slot(lambda - 1, frame, path, B, L)];
-        int slot_c = (int)path_to_slot[idx_path_to_slot(lambda, frame, path, B, L)];
+        /*int slot_c = (int)path_to_slot[idx_path_to_slot(lambda, frame, path, B, L)];*/
 
+        // TODO：继续
         // f / g 更新（对齐你 cpp 里的实现：索引是 2*beta 和 2*beta+1）
         for (int beta = threadIdx.x; beta < group; beta += blockDim.x) {
             llr_t a = llr_pool_all[llr_pool_index(lambda - 1, frame, slot_l1, 2 * beta, llr_off, n, B, L)];
@@ -471,7 +476,7 @@ void k_calc_llr(int n, int N, int B, int L, int phi,
             }
             else {
                 // g：u_p = c_lambda[2*beta]
-                int cidx = c_pool_index(lambda, frame, slot_c, 2 * beta, c_off, n, B, L);
+                int cidx = c_pool_index(lambda, frame, slot, 2 * beta, c_off, n, B, L);
                 uint8_t u_p = c_pool_all[cidx];
                 out = (llr_t)(1 - 2 * (int)u_p) * a + b;
             }
